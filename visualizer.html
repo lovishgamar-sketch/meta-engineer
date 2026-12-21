@@ -1,0 +1,67 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Verified World Kernel Visualizer</title>
+<style>body{background:#0b0f1a;color:#e8f6ff;font-family:system-ui;text-align:center}
+canvas{background:#111a2e;border:2px solid #234;border-radius:12px;max-width:96vw}
+button,input{margin:6px;padding:8px 14px;font-size:15px}
+#badge{font-weight:800;min-height:24px}</style></head><body>
+<h2>Lean-Verified World Kernel</h2><div id="badge"></div>
+<canvas id="c" width="1000" height="340"></canvas><br>
+<button id="play">Play</button><button id="pause">Pause</button>
+<button id="step">Step</button>
+<input id="scrub" type="range" min="0" max="11" step="0.01" value="0" style="width:420px">
+<div id="info"></div>
+<script>
+const TRACE=[
+{"tick":0,"player_pos":410,"player_vel":10,"player_hp":100,"hazard_pos":560,"hazard_vel":0,"hazard_hp":100,"collision":false,"adversarial":false},
+{"tick":1,"player_pos":430,"player_vel":20,"player_hp":100,"hazard_pos":560,"hazard_vel":0,"hazard_hp":100,"collision":false,"adversarial":false},
+{"tick":2,"player_pos":460,"player_vel":30,"player_hp":100,"hazard_pos":560,"hazard_vel":0,"hazard_hp":100,"collision":false,"adversarial":false},
+{"tick":3,"player_pos":500,"player_vel":40,"player_hp":100,"hazard_pos":560,"hazard_vel":0,"hazard_hp":100,"collision":false,"adversarial":false},
+{"tick":4,"player_pos":550,"player_vel":-25,"player_hp":80,"hazard_pos":550,"hazard_vel":25,"hazard_hp":100,"collision":true,"adversarial":true},
+{"tick":5,"player_pos":525,"player_vel":-25,"player_hp":80,"hazard_pos":575,"hazard_vel":25,"hazard_hp":100,"collision":false,"adversarial":false},
+{"tick":6,"player_pos":490,"player_vel":-35,"player_hp":80,"hazard_pos":600,"hazard_vel":25,"hazard_hp":100,"collision":false,"adversarial":false},
+{"tick":7,"player_pos":445,"player_vel":-45,"player_hp":80,"hazard_pos":635,"hazard_vel":35,"hazard_hp":100,"collision":false,"adversarial":true},
+{"tick":8,"player_pos":410,"player_vel":-35,"player_hp":80,"hazard_pos":670,"hazard_vel":35,"hazard_hp":100,"collision":false,"adversarial":false},
+{"tick":9,"player_pos":385,"player_vel":-25,"player_hp":80,"hazard_pos":705,"hazard_vel":35,"hazard_hp":100,"collision":false,"adversarial":false},
+{"tick":10,"player_pos":360,"player_vel":-25,"player_hp":80,"hazard_pos":740,"hazard_vel":35,"hazard_hp":100,"collision":false,"adversarial":false},
+{"tick":11,"player_pos":335,"player_vel":-25,"player_hp":80,"hazard_pos":775,"hazard_vel":35,"hazard_hp":100,"collision":false,"adversarial":false}
+]
+;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let t=0,playing=false,last=performance.now();
+const lerp=(a,b,f)=>a+(b-a)*f;
+function frameAt(tt){const i=Math.min(TRACE.length-2,Math.floor(tt)),f=Math.min(1,tt-i);
+ const a=TRACE[i],b=TRACE[i+1],o={};
+ for(const k of['player_pos','player_vel','player_hp','hazard_pos','hazard_vel','hazard_hp'])
+   o[k]=lerp(a[k],b[k],f);
+ o.tick=Math.round(tt);o.collision=TRACE[o.tick].collision;o.adversarial=TRACE[o.tick].adversarial;return o;}
+function draw(){const s=frameAt(t);ctx.save();ctx.clearRect(0,0,1000,340);
+ if(s.collision){ctx.translate((Math.random()-.5)*10,(Math.random()-.5)*10);
+  ctx.fillStyle='rgba(255,60,60,.18)';ctx.fillRect(0,0,1000,340);}
+ ctx.strokeStyle='#2a4a6a';ctx.beginPath();ctx.moveTo(0,220);ctx.lineTo(1000,220);ctx.stroke();
+ const ent=(x,y,vel,hp,color,label)=>{ctx.shadowColor=color;ctx.shadowBlur=24;
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#06101f';ctx.font='bold 26px monospace';ctx.textAlign='center';
+  ctx.fillText(label,x,y+9);
+  ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y-44);
+  ctx.lineTo(x+vel*2,y-44);ctx.lineTo(x+vel*2-(vel>=0?9:-9),y-51);
+  ctx.moveTo(x+vel*2,y-44);ctx.lineTo(x+vel*2-(vel>=0?9:-9),y-37);ctx.stroke();
+  ctx.fillStyle='#233';ctx.fillRect(x-40,y+40,80,10);
+  ctx.fillStyle=hp>40?'#35e065':'#ff4545';ctx.fillRect(x-40,y+40,80*hp/100,10);};
+ ent(s.player_pos,220,s.player_vel,s.player_hp,'#22e6ff','@');
+ ent(s.hazard_pos,220,s.hazard_vel,s.hazard_hp,'#ff3355','X');
+ ctx.restore();
+ document.getElementById('info').textContent=
+  `tick ${s.tick}  @ pos=${Math.round(s.player_pos)} vel=${Math.round(s.player_vel)} hp=${Math.round(s.player_hp)}  X pos=${Math.round(s.hazard_pos)}`;
+ document.getElementById('badge').innerHTML=
+  (s.collision?'<span style="color:#ff5566">COLLISION!</span> ':'')+
+  (s.adversarial?'<span style="color:#ffb020">ADVERSARIAL INPUT (LLONG_MAX / LLONG_MIN)</span> <span style="color:#35e065">ValidWorld: HELD</span>':'');
+ document.getElementById('scrub').value=t;}
+function loop(now){const dt=(now-last)/1000;last=now;
+ if(playing){t+=dt*1.4;if(t>=TRACE.length-1){t=TRACE.length-1;playing=false;}}
+ draw();requestAnimationFrame(loop);}
+document.getElementById('play').onclick=()=>{if(t>=TRACE.length-1)t=0;playing=true;};
+document.getElementById('pause').onclick=()=>playing=false;
+document.getElementById('step').onclick=()=>{playing=false;t=Math.min(TRACE.length-1,Math.floor(t)+1);};
+document.getElementById('scrub').oninput=e=>{playing=false;t=parseFloat(e.target.value);};
+requestAnimationFrame(loop);
+</script></body></html>

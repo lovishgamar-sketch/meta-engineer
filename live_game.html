@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Live Verified World</title>
+<style>body{background:#0b0f1a;color:#e8f6ff;font-family:system-ui;text-align:center}
+canvas{background:#111a2e;border:2px solid #234;border-radius:12px;max-width:96vw}
+#badge{font-weight:800;min-height:24px}</style></head><body>
+<h2>Live Lean-Verified World Kernel</h2>
+<p>A/Left=-10 &nbsp; D/Right=+10 &nbsp; Space=coast &nbsp; X=adversarial LLONG_MAX/MIN &nbsp; R=reset</p>
+<div id="badge"></div>
+<canvas id="c" width="1000" height="340"></canvas>
+<div id="info"></div>
+<script>
+const LLMAX="9223372036854775807", LLMIN="-9223372036854775808";
+let cur=null, prev=null, lastInput="none", adv=false, blend=1;
+async function step(pa,ha,isAdv){adv=!!isAdv;lastInput=pa+" "+ha;
+ const r=await fetch(`/step?pa=${pa}&ha=${ha}`);prev=cur;cur=await r.json();blend=0;}
+async function reset(){const r=await fetch('/reset');prev=cur=await r.json();blend=1;lastInput='reset';}
+addEventListener('keydown',e=>{
+ if(e.key==='a'||e.key==='A'||e.key==='ArrowLeft')step(-10,0);
+ else if(e.key==='d'||e.key==='D'||e.key==='ArrowRight')step(10,0);
+ else if(e.key===' '){e.preventDefault();step(0,0);}
+ else if(e.key==='x'||e.key==='X')step(LLMAX,LLMIN,true);
+ else if(e.key==='r'||e.key==='R')reset();});
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const lerp=(a,b,f)=>a+(b-a)*f;
+function draw(){requestAnimationFrame(draw);if(!cur)return;
+ blend=Math.min(1,blend+0.08);const p=prev||cur,f=blend;
+ const s={};for(const k of['player_pos','player_vel','player_hp','hazard_pos','hazard_vel','hazard_hp'])
+   s[k]=lerp(p[k],cur[k],f);
+ ctx.save();ctx.clearRect(0,0,1000,340);
+ if(cur.collision){ctx.translate((Math.random()-.5)*10,(Math.random()-.5)*10);
+  ctx.fillStyle='rgba(255,60,60,.18)';ctx.fillRect(0,0,1000,340);}
+ ctx.strokeStyle='#2a4a6a';ctx.beginPath();ctx.moveTo(0,220);ctx.lineTo(1000,220);ctx.stroke();
+ const ent=(x,vel,hp,color,label)=>{ctx.shadowColor=color;ctx.shadowBlur=24;
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,220,26,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#06101f';ctx.font='bold 26px monospace';ctx.textAlign='center';
+  ctx.fillText(label,x,229);
+  ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,176);
+  ctx.lineTo(x+vel*2,176);ctx.stroke();
+  ctx.fillStyle='#233';ctx.fillRect(x-40,260,80,10);
+  ctx.fillStyle=hp>40?'#35e065':'#ff4545';ctx.fillRect(x-40,260,80*hp/100,10);};
+ ent(s.player_pos,s.player_vel,s.player_hp,'#22e6ff','@');
+ ent(s.hazard_pos,s.hazard_vel,s.hazard_hp,'#ff3355','X');
+ ctx.restore();
+ document.getElementById('info').textContent=
+  `tick ${cur.tick}  last input: ${lastInput}  @ pos=${cur.player_pos} vel=${cur.player_vel} hp=${cur.player_hp}  X pos=${cur.hazard_pos}`;
+ document.getElementById('badge').innerHTML=
+  (cur.collision?'<span style="color:#ff5566">COLLISION!</span> ':'')+
+  (adv?'<span style="color:#ffb020">ADVERSARIAL INPUT (LLONG_MAX / LLONG_MIN)</span> ':'')+
+  '<span style="color:#35e065">ValidWorld: HELD (Lean-proved)</span>';}
+reset();requestAnimationFrame(draw);
+</script></body></html>

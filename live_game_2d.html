@@ -1,0 +1,56 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Live Verified 2D Arena</title>
+<style>body{background:#0b0f1a;color:#e8f6ff;font-family:system-ui;text-align:center}
+canvas{background:#111a2e;border:2px solid #234;border-radius:12px;max-width:96vw}
+#badge{font-weight:800;min-height:24px}</style></head><body>
+<h2>Live Lean-Verified 2D Arena</h2>
+<p>WASD/Arrows move &nbsp; X=adversarial LLONG_MAX/MIN &nbsp; R=reset</p>
+<div id="badge"></div>
+<canvas id="c" width="1000" height="600"></canvas><div id="info"></div>
+<script>
+const LLMAX="9223372036854775807",LLMIN="-9223372036854775808";
+const OBSTACLES=[[300,120,120,60],[580,420,120,60],[460,250,80,100]];
+let cur=null,prev=null,adv=false,lastInput='none',blend=1;
+async function step(pax,pay,hax,hay,isAdv){adv=!!isAdv;
+ lastInput=`${pax} ${pay} ${hax} ${hay}`;
+ const r=await fetch(`/step2d?pax=${pax}&pay=${pay}&hax=${hax}&hay=${hay}`);
+ prev=cur;cur=await r.json();blend=0;}
+async function reset(){const r=await fetch('/reset2d');prev=cur=await r.json();blend=1;}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='a'||e.key==='ArrowLeft')step(-10,0,0,0);
+ else if(k==='d'||e.key==='ArrowRight')step(10,0,0,0);
+ else if(k==='w'||e.key==='ArrowUp'){e.preventDefault();step(0,-10,0,0);}
+ else if(k==='s'||e.key==='ArrowDown'){e.preventDefault();step(0,10,0,0);}
+ else if(k==='x')step(LLMAX,LLMIN,LLMIN,LLMAX,true);
+ else if(k==='r')reset();});
+const ctx=document.getElementById('c').getContext('2d');
+const lerp=(a,b,f)=>a+(b-a)*f;
+function draw(){requestAnimationFrame(draw);if(!cur)return;
+ blend=Math.min(1,blend+0.08);const p=prev||cur,s={};
+ for(const k of['player_x','player_y','player_vx','player_vy','player_hp','hazard_x','hazard_y','hazard_vx','hazard_vy','hazard_hp'])
+  s[k]=lerp(p[k],cur[k],blend);
+ ctx.save();ctx.clearRect(0,0,1000,600);
+ if(cur.collision||cur.bump){ctx.translate((Math.random()-.5)*10,(Math.random()-.5)*10);
+  ctx.fillStyle='rgba(255,60,60,.16)';ctx.fillRect(0,0,1000,600);}
+ ctx.fillStyle='#3a4a63';ctx.strokeStyle='#6a86ad';
+ for(const[x,y,w,h]of OBSTACLES){ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);}
+ const ent=(x,y,vx,vy,hp,color,label)=>{ctx.shadowColor=color;ctx.shadowBlur=24;
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#06101f';ctx.font='bold 24px monospace';ctx.textAlign='center';
+  ctx.fillText(label,x,y+8);
+  ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);
+  ctx.lineTo(x+vx*2,y+vy*2);ctx.stroke();
+  ctx.fillStyle='#233';ctx.fillRect(x-40,y+34,80,9);
+  ctx.fillStyle=hp>40?'#35e065':'#ff4545';ctx.fillRect(x-40,y+34,80*hp/100,9);};
+ if(cur.status==='playing'){ctx.shadowColor='#ffd700';ctx.shadowBlur=30;
+  ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(cur.orb_x,cur.orb_y,14,0,7);ctx.fill();ctx.shadowBlur=0;}
+ ent(s.player_x,s.player_y,s.player_vx,s.player_vy,s.player_hp,'#22e6ff','@');
+ ent(s.hazard_x,s.hazard_y,s.hazard_vx,s.hazard_vy,s.hazard_hp,'#ff3355','X');
+ ctx.restore();
+ document.getElementById('info').textContent=
+  `SCORE: ${cur.score} / 100  tick ${cur.tick} last input: ${lastInput} @(${cur.player_x},${cur.player_y}) hp=${cur.player_hp} X(${cur.hazard_x},${cur.hazard_y})`;
+ document.getElementById('badge').innerHTML=
+  (cur.collision?'<span style="color:#ff5566">COLLISION!</span> ':'')+(cur.bump?'<span style="color:#ffcc33">OBSTACLE BUMP!</span> ':'')+(cur.status==='won'?'<span style="color:#ffd700;font-size:22px">YOU WIN / PRESS R</span> ':'')+(cur.status==='gameOver'?'<span style="color:#ff3355;font-size:22px">GAME OVER / PRESS R</span> ':'')+
+  (adv?'<span style="color:#ffb020">ADVERSARIAL INPUT (LLONG_MAX / LLONG_MIN)</span> ':'')+
+  '<span style="color:#35e065">ValidWorld: HELD (Lean-proved, obstacles spawn-safe)</span>';}
+reset();requestAnimationFrame(draw);
+</script></body></html>
