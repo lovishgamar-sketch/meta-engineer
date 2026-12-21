@@ -3,7 +3,7 @@ open Lake DSL
 package meta_engineer
 @[default_target]
 lean_lib MetaEngineer where
-  roots := #[`CoreKernel, `Mutator, `EngineLoop, `DSL, `Emitter, `GameKernel, `WorldKernel, `Arena2D, `Protocol, `Reachability, `FixedBounds, `Safety, `Refinement, `Trace, `Lifecycle, `Witness, `CppSemantics, `Banking, `Int64Semantics, `ConstitutionEvolution, `ProofGateBench, `SkillLibrary, `UnifiedLedger, `EnsembleLoop, `Elevator, `Certificate, `RepairGate, `RepairCertificate, `Checkpoint, `CanonicalCertificate, `ProductGate, `TransactionGate, `BudgetGate, `BudgetedTransactionGate, `BudgetedRepairGate, `FourEyesGate, `QuorumGate]
+  roots := #[`CoreKernel, `Mutator, `EngineLoop, `DSL, `Emitter, `GameKernel, `WorldKernel, `Arena2D, `Protocol, `Reachability, `FixedBounds, `Safety, `Refinement, `Trace, `Lifecycle, `Witness, `CppSemantics, `Banking, `Int64Semantics, `ConstitutionEvolution, `ProofGateBench, `SkillLibrary, `UnifiedLedger, `EnsembleLoop, `Elevator, `Certificate, `RepairGate, `RepairCertificate, `Checkpoint, `CanonicalCertificate, `ProductGate, `TransactionGate, `BudgetGate, `BudgetedTransactionGate, `BudgetedRepairGate, `FourEyesGate, `QuorumGate, `DeadlineGate]
 lean_exe meta_engineer where
   root := `Main
 
