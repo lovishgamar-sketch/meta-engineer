@@ -1,0 +1,15 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - run: lake build
+      - run: lake build meta_oracle
+      - run: lake env lean checks/AxiomAudit.lean | tee axioms.txt && ! grep -E "sorryAx|ofReduceBool" axioms.txt
+      - run: lake exe meta_engineer
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined,address -o arena2d_worker arena2d_worker.cpp
+      - run: python3 diff_verify.py
+      - run: python3 protocol_fuzz.py
