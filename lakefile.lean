@@ -3,7 +3,7 @@ open Lake DSL
 package meta_engineer
 @[default_target]
 lean_lib MetaEngineer where
-  roots := #[`CoreKernel, `Mutator, `EngineLoop, `DSL, `Emitter, `GameKernel, `WorldKernel, `Arena2D, `Protocol, `Reachability, `FixedBounds]
+  roots := #[`CoreKernel, `Mutator, `EngineLoop, `DSL, `Emitter, `GameKernel, `WorldKernel, `Arena2D, `Protocol, `Reachability, `FixedBounds, `Safety, `Refinement, `Trace, `Lifecycle, `Witness]
 lean_exe meta_engineer where
   root := `Main
 
