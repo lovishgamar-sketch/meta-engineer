@@ -13011,3 +13011,44 @@ lower-cost, margin, or superiority claim is made. Zero
 `sorry`; axiom audit in `checks/AxiomAudit.lean` (3453
 theorems, standard axioms only). Local build: 603 jobs,
 passed.
+
+## Fresh-Signer List Flatten Affine Chain Repeat Geom Injective Gate (Phase 308)
+
+Phase 308 asks what the geometric sum identifies. In head
+form `freshGeom s (n+1) = 1 + s * freshGeom s n`
+(`freshGeom_succ_head`), so any common divisor of the
+scale and a nonempty sum divides 1
+(`freshGeom_common_dvd_one`): the sum is coprime to its
+own scale. At scale at least 1 the sum is strictly
+increasing in the count (`freshGeom_lt_of_lt`), so the
+count is recoverable from the sum
+(`freshGeom_injective_count`), and with a positive base
+shift the repeat count is recoverable from the
+accumulated shift alone
+(`freshChainShift_repeat_injective`). A block's sum
+divides the total's, `freshGeom s m ∣ freshGeom s (m*n)`
+(`freshGeom_dvd_mul`), and the value 1 is characterised
+exactly (`freshGeom_eq_one_iff`): one repeat at any
+scale, or any positive count at scale 0.
+
+Honest limits, proved concretely
+(`fresh_signer_list_flatten_affine_chain_repeat_geom_injective_concrete`):
+at scale 0 counts 2 and 5 both give sum 1, so no count
+is recoverable there, and a zero-shift chain keeps shift
+0 at every count; while at scale 6 the count behind 9331
+is forced to be 6 and `freshGeom 6 2 = 7` divides
+`freshGeom 6 6`. Recoverability is arithmetic, not
+evidence about who signed. Exact seat arithmetic only:
+ids are deterministic from the certificate, so a common
+id is a shared seat, not a shared person; signer
+authenticity/independence, signature binding, anchor
+independence/authenticity/completeness,
+timestamp/identity authenticity, minimum choice, coverage
+truth, sealed tasks, honest spend, faithful counts, a real
+frontier baseline, sealing, and the independent oracle
+remain benchmark TCB. The v1 proposer is still synthetic,
+not a frontier LLM, no such trial has run, and no
+lower-cost, margin, or superiority claim is made. Zero
+`sorry`; axiom audit in `checks/AxiomAudit.lean` (3461
+theorems, standard axioms only). Local build: 605 jobs,
+passed.
