@@ -294,6 +294,7 @@ import FreshSignerListFlattenAffineChainRepeatGate
 import FreshSignerListFlattenAffineChainRepeatNestGate
 import FreshSignerListFlattenAffineChainRepeatGeomGate
 import FreshSignerListFlattenAffineChainRepeatGeomInjectiveGate
+import FreshSignerListFlattenAffineChainRepeatGeomScaleGate
 #print axioms loop_preserves_safety
 #print axioms optimize_sound
 #print axioms synthesized_rule_safe
@@ -3755,3 +3756,10 @@ import FreshSignerListFlattenAffineChainRepeatGeomInjectiveGate
 #print axioms freshGeom_dvd_mul
 #print axioms freshChainShift_repeat_injective
 #print axioms fresh_signer_list_flatten_affine_chain_repeat_geom_injective_concrete
+#print axioms freshGeom_two
+#print axioms freshGeom_lt_of_scale_lt
+#print axioms freshGeom_injective_scale
+#print axioms freshGeom_mod_scale
+#print axioms freshGeom_succ_scale_eq_count_add_mul
+#print axioms freshChainShift_repeat_scale_injective
+#print axioms fresh_signer_list_flatten_affine_chain_repeat_geom_scale_concrete
