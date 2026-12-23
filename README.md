@@ -13052,3 +13052,40 @@ lower-cost, margin, or superiority claim is made. Zero
 `sorry`; axiom audit in `checks/AxiomAudit.lean` (3461
 theorems, standard axioms only). Local build: 605 jobs,
 passed.
+
+## Fresh-Signer List Flatten Affine Chain Repeat Geom Scale Gate (Phase 309)
+
+Phase 309 recovers the scale where Phase 308 recovered
+the count. Two repeats identify it exactly,
+`freshGeom s 2 = 1 + s` (`freshGeom_two`), and at any
+count at least 2 the sum is strictly increasing in the
+scale (`freshGeom_lt_of_scale_lt`), so equal sums at a
+fixed count at least 2 force equal scales
+(`freshGeom_injective_scale`); with a common positive
+base shift, equal accumulated shifts force equal chain
+scales (`freshChainShift_repeat_scale_injective`). A
+nonempty sum is 1 modulo its own scale
+(`freshGeom_mod_scale`), and at scale `t + 1` the sum is
+the count plus a multiple of `t`
+(`freshGeom_succ_scale_eq_count_add_mul`).
+
+Honest limits, proved concretely
+(`fresh_signer_list_flatten_affine_chain_repeat_geom_scale_concrete`):
+at counts 0 and 1 every scale gives the same sum, so no
+scale is recoverable there; while at count 3 the sum 43
+forces scale 6 and `freshGeom 6 6 = 9331 = 6 + 5*1865`.
+Recoverability is arithmetic, not evidence about who
+signed. Exact seat arithmetic only: ids are deterministic
+from the certificate, so a common id is a shared seat, not
+a shared person; signer authenticity/independence,
+signature binding, anchor
+independence/authenticity/completeness,
+timestamp/identity authenticity, minimum choice, coverage
+truth, sealed tasks, honest spend, faithful counts, a real
+frontier baseline, sealing, and the independent oracle
+remain benchmark TCB. The v1 proposer is still synthetic,
+not a frontier LLM, no such trial has run, and no
+lower-cost, margin, or superiority claim is made. Zero
+`sorry`; axiom audit in `checks/AxiomAudit.lean` (3468
+theorems, standard axioms only). Local build: 607 jobs,
+passed.
